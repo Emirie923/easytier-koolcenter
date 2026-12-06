@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cwxsss/easytier-koolcenter/releases/latest"><img src="https://img.shields.io/github/v/release/cwxsss/easytier-koolcenter?color=brightgreen&label=Release" alt="Latest Release"></a>
-  <a href="https://github.com/cwxsss/easytier-koolcenter/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License"></a>
+  <a href="https://github.com/Emirie923/easytier-koolcenter/releases/latest"><img src="https://img.shields.io/github/v/release/Emirie923/easytier-koolcenter?color=brightgreen&label=Release" alt="Latest Release"></a>
+  <a href="https://github.com/Emirie923/easytier-koolcenter/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License"></a>
   <img src="https://img.shields.io/badge/Platform-Asuswrt%203006%20%7C%20ARM64-red.svg" alt="Platform">
   <img src="https://img.shields.io/badge/Router-ROG%20GS7%20BE7200-orange.svg" alt="Router">
 </p>
@@ -17,9 +17,9 @@
 
 ## 📥 快速下载
 
-* **最新离线安装包**: 👉 [**easytier.tar.gz**](https://github.com/cwxsss/easytier-koolcenter/releases/latest/download/easytier.tar.gz)
-* **MD5 校验文件**: [easytier.tar.gz.md5](https://github.com/cwxsss/easytier-koolcenter/releases/latest/download/easytier.tar.gz.md5)
-* **所有历史版本**: [Releases 页面](https://github.com/cwxsss/easytier-koolcenter/releases)
+* **最新离线安装包**: 👉 [**easytier.tar.gz**](https://github.com/Emirie923/easytier-koolcenter/releases/latest/download/easytier.tar.gz)
+* **MD5 校验文件**: [easytier.tar.gz.md5](https://github.com/Emirie923/easytier-koolcenter/releases/latest/download/easytier.tar.gz.md5)
+* **所有历史版本**: [Releases 页面](https://github.com/Emirie923/easytier-koolcenter/releases)
 
 ---
 
@@ -76,7 +76,7 @@
 
 ### 方法一：软件中心网页端离线安装 (推荐)
 
-1. 前往 [Releases 页面](https://github.com/cwxsss/easytier-koolcenter/releases/latest) 下载 **`easytier.tar.gz`**。
+1. 前往 [Releases 页面](https://github.com/Emirie923/easytier-koolcenter/releases/latest) 下载 **`easytier.tar.gz`**。
 2. 浏览器打开 ROG 魔盒后台（通常为 `http://192.168.50.1`）。
 3. 点击左侧菜单进入 **【KoolCenter 软件中心】**（或 **【酷友社软件中心】**）。
 4. 切换到 **【离线安装】** 选项卡。
@@ -98,7 +98,7 @@
 3. 在路由器终端中一键下载并安装：
    ```bash
    cd /tmp
-   wget --no-check-certificate https://github.com/cwxsss/easytier-koolcenter/releases/latest/download/easytier.tar.gz
+   wget --no-check-certificate https://github.com/Emirie923/easytier-koolcenter/releases/latest/download/easytier.tar.gz
    tar -zxvf easytier.tar.gz
    chmod +x /tmp/easytier/install.sh
    /tmp/easytier/install.sh
