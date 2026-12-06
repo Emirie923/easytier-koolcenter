@@ -1,0 +1,68 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      core_version:
+        description: 'EasyTier 核心版本（如 2.7.1；留空则使用 easytier/CORE_VERSION）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Resolve EasyTier core version
+        run: |
+          if [ -n "${{ github.event.inputs.core_version }}" ]; then
+            V="${{ github.event.inputs.core_version }}"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            V="${GITHUB_REF_NAME#v}"
+          else
+            V=$(cat easytier/CORE_VERSION)
+          fi
+          echo "CORE_VERSION=${V}" >> "$GITHUB_ENV"
+          echo "EasyTier core version: ${V}"
+
+      - name: Fetch verified EasyTier binaries
+        run: python scripts/fetch_core.py --version "$CORE_VERSION"
+
+      - name: Ensure execution permissions
+        run: |
+          chmod +x easytier/bin/* || true
+          chmod +x easytier/scripts/* || true
+          chmod +x easytier/*.sh || true
+
+      - name: Build package
+        run: python pack.py
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.CORE_VERSION }}
+          name: EasyTier for KoolCenter v${{ env.CORE_VERSION }}
+          body: |
+            EasyTier for KoolCenter 插件，内置 EasyTier 官方 v${{ env.CORE_VERSION }} aarch64 核心。
+
+            升级方式：下载 easytier.tar.gz，在 KoolCenter 软件中心通过“离线安装”上传覆盖安装。
+            核心二进制来自 EasyTier 官方 Release，SHA256 已校验；校验记录见 easytier/bin/SHA256SUMS。
+          files: |
+            easytier.tar.gz
+            easytier.tar.gz.md5
+          draft: false
+          prerelease: false
+          generate_release_notes: false

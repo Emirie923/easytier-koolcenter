@@ -1,0 +1,23 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+*~
+.vscode/
+.idea/
+
+# Distribution archives (distributed via GitHub Releases)
+*.tar.gz
+*.tar.gz.md5
+build_tmp/
+temp_*/
+
+# Logs
+*.log
+
+# Binaries and Python cache are fetched/generated at build time
+easytier/bin/easytier-core
+easytier/bin/easytier-cli
+__pycache__/
+*.pyc
