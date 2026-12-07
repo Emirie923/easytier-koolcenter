@@ -32,7 +32,7 @@ OPERATION=""
 WEB_SUBMIT=""
 for arg in "$@"; do
     case "$arg" in
-        start|stop|restart|status|save_config|get_peers|get_nodes|get_routes|clear_runtime_log|watchdog)
+        start|stop|restart|status|save_config|get_peers|get_nodes|get_routes|clear_runtime_log|watchdog|boot|quiet_stop)
             OPERATION="$arg"
             ;;
         web_submit)
@@ -492,6 +492,59 @@ check_watchdog() {
     fi
 }
 
+# 8a. 开机自启入口：等待 dbus 就绪、恢复看门狗、必要时延迟重试
+boot_easytier() {
+    local i=90
+    while [ $i -gt 0 ]; do
+        pidof skipd >/dev/null 2>&1 && break
+        i=$((i - 1))
+        sleep 1
+    done
+
+    eval $(dbus export easytier_) 2>/dev/null || true
+    echo_date "🔁 [开机自启] autostart=${easytier_autostart:-1} enable=${easytier_enable:-0}" >> "$LOG_FILE"
+
+    [ "${easytier_autostart:-1}" != "1" ] && {
+        echo_date "🔁 [开机自启] 自动启动已关闭，跳过" >> "$LOG_FILE"
+        return 0
+    }
+    [ "${easytier_enable:-0}" != "1" ] && {
+        echo_date "🔁 [开机自启] 服务处于关闭状态，跳过" >> "$LOG_FILE"
+        return 0
+    }
+
+    # 计划任务在重启后不会保留，先恢复看门狗再尝试启动
+    setup_watchdog
+
+    if pidof easytier-core >/dev/null 2>&1; then
+        echo_date "🔁 [开机自启] 服务已在运行" >> "$LOG_FILE"
+        return 0
+    fi
+
+    start_easytier
+
+    # 刚开机时网络/TUN 可能还没准备好，后台分批重试
+    if ! pidof easytier-core >/dev/null 2>&1; then
+        (
+            for delay in 10 30 60 120; do
+                sleep "$delay"
+                eval $(dbus export easytier_) 2>/dev/null || true
+                [ "${easytier_enable:-0}" != "1" ] && break
+                pidof easytier-core >/dev/null 2>&1 && break
+                echo_date "🔁 [开机自启] ${delay}s 后重试启动..." >> "$LOG_FILE"
+                sh "$KSROOT/scripts/easytier_config.sh" start >> "$LOG_FILE" 2>&1
+            done
+        ) >/dev/null 2>&1 &
+    fi
+}
+
+# 8b. 升级前静默停止：保留 dbus 中的 enable 状态，避免覆盖安装后被当成已关闭
+quiet_stop_easytier() {
+    local WAS_ENABLED="$(dbus get easytier_enable 2>/dev/null)"
+    stop_easytier >/dev/null 2>&1
+    [ -n "$WAS_ENABLED" ] && dbus set easytier_enable="$WAS_ENABLED"
+}
+
 # 8. 查询 CLI 状态并写入文件 (供 Web 界面直接读取展示)
 query_cli() {
     local TYPE="$1"
@@ -548,6 +601,16 @@ fi
 # 3. Watchdog 守护检测快速拦截
 if [ "$OPERATION" = "watchdog" ]; then
     check_watchdog
+    exit 0
+fi
+
+if [ "$OPERATION" = "boot" ]; then
+    boot_easytier
+    exit 0
+fi
+
+if [ "$OPERATION" = "quiet_stop" ]; then
+    quiet_stop_easytier
     exit 0
 fi
 
@@ -620,8 +683,14 @@ case "$OPERATION" in
     watchdog)
         check_watchdog
         ;;
+    boot)
+        boot_easytier
+        ;;
+    quiet_stop)
+        quiet_stop_easytier
+        ;;
     *)
-        echo "用法: $0 {start|stop|restart|status|watchdog|get_peers|get_nodes|get_routes}"
+        echo "用法: $0 {start|stop|restart|status|watchdog|boot|quiet_stop|get_peers|get_nodes|get_routes}"
         exit 1
         ;;
 esac

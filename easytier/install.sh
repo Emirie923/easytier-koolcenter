@@ -6,7 +6,7 @@
 # =======================================================
 
 MODULE="easytier"
-PLUGIN_VERSION="1.3.0"
+PLUGIN_VERSION="1.3.1"
 CORE_VERSION="2.7.1"
 VERSION="$PLUGIN_VERSION"
 KS_DIR="/koolshare"
@@ -113,28 +113,18 @@ install_files() {
 setup_init() {
     echo_date "配置开机自启脚本..."
 
-    # 开机启动脚本 S99easytier.sh
-    cat > $INIT_DIR/S99easytier.sh <<-EOF
-#!/bin/sh
-source ${KS_DIR}/scripts/base.sh
+    # 清理旧版脚本：旧 N99 会在关机时把 enable 写成 0，导致重启后不再自动启动
+    rm -f $INIT_DIR/S99easytier.sh $INIT_DIR/N99easytier.sh $INIT_DIR/S98easytier.sh >/dev/null 2>&1
 
-# 检查服务开关及开机自启开关
-if [ "\$(dbus get easytier_enable)" = "1" ] && [ "\$(dbus get easytier_autostart)" = "1" ]; then
-    if [ -f ${KS_DIR}/scripts/easytier_config.sh ]; then
-        sh ${KS_DIR}/scripts/easytier_config.sh start
-    fi
-fi
-EOF
-    chmod 755 $INIT_DIR/S99easytier.sh
-
-    # 关机停止脚本 N99easytier.sh
-    cat > $INIT_DIR/N99easytier.sh <<-EOF
+    # 开机脚本只负责拉起 boot 入口，后台执行避免阻塞路由启动
+    cat > $INIT_DIR/S98easytier.sh <<-EOF
 #!/bin/sh
-if [ -f ${KS_DIR}/scripts/easytier_config.sh ]; then
-    sh ${KS_DIR}/scripts/easytier_config.sh stop
-fi
+mkdir -p /tmp/upload
+( nohup sh ${KS_DIR}/scripts/easytier_config.sh boot >>/tmp/upload/easytier_boot.log 2>&1 </dev/null ) &
+exit 0
 EOF
-    chmod 755 $INIT_DIR/N99easytier.sh
+    chmod 755 $INIT_DIR/S98easytier.sh
+    echo_date "✓ 开机自启已配置（重启后自动等待 dbus 并恢复看门狗）"
 }
 
 register_dbus() {
@@ -193,8 +183,8 @@ main() {
 
     # 停止旧服务
     if [ -f "$SCRIPT_DIR/easytier_config.sh" ]; then
-        echo_date "检测到已安装版本，正在停止旧服务..."
-        sh $SCRIPT_DIR/easytier_config.sh stop >/dev/null 2>&1
+        echo_date "检测到已安装版本，正在停止旧服务（保留启用状态）..."
+        sh $SCRIPT_DIR/easytier_config.sh quiet_stop >/dev/null 2>&1 || sh $SCRIPT_DIR/easytier_config.sh stop >/dev/null 2>&1
     fi
     killall easytier-core >/dev/null 2>&1
 
@@ -203,6 +193,9 @@ main() {
     install_files
     setup_init
     register_dbus
+
+    # 覆盖安装后按原有启用状态恢复服务，不必再手动点一次
+    ( nohup sh $SCRIPT_DIR/easytier_config.sh boot >/dev/null 2>&1 </dev/null & ) >/dev/null 2>&1
 
     echo_date "======================================================="
     echo_date "🎉 EasyTier 插件安装完成！"

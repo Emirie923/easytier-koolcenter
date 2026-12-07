@@ -25,6 +25,7 @@ rm -f ${KS_DIR}/bin/easytier-core
 rm -f ${KS_DIR}/bin/easytier-cli
 rm -f ${KS_DIR}/webs/Module_easytier.asp
 rm -f ${KS_DIR}/res/icon-easytier.png
+rm -f ${KS_DIR}/init.d/S98easytier.sh
 rm -f ${KS_DIR}/init.d/S99easytier.sh
 rm -f ${KS_DIR}/init.d/N99easytier.sh
 rm -f ${KS_DIR}/configs/easytier.conf
