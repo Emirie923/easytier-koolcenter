@@ -31,7 +31,7 @@
 | **固件平台** | KoolCenter 官改固件（如 `GS7_3.0.0.6_102_58273_koolcenter` 及更新版本） |
 | **处理器架构** | 联发科 Filogic 880 (MT7988DV, 四核 ARMv8-A Cortex-A73 64位, `aarch64`) |
 | **平台校验标识** | `mtk` (已注入 `.valid` 文件，完美通过 `ks_tar_install.sh` 平台白名单检测) |
-| **内置程序** | EasyTier 官方发布版 v2.7.1 (`easytier-core` 核心守护进程 + `easytier-cli` 状态监控工具) |
+| **内置程序** | EasyTier 官方发布版 v2.7.2 (`easytier-core` 核心守护进程 + `easytier-cli` 状态监控工具) |
 
 ---
 

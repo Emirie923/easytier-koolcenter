@@ -232,7 +232,7 @@ function get_dbus_data() {
 function conf2obj() {
     // 双版本号展示 (插件版本与官方核心版本)
     var pVer = dbus["easytier_plugin_version"] || "1.3.1";
-    var cVer = dbus["easytier_core_version"] || dbus["easytier_version"] || "2.7.1";
+    var cVer = dbus["easytier_core_version"] || dbus["easytier_version"] || "2.7.2";
     if (E("easytier_plugin_ver")) E("easytier_plugin_ver").innerHTML = "v" + pVer;
     if (E("easytier_core_ver")) E("easytier_core_ver").innerHTML = "(Core v" + cVer + ")";
 
@@ -795,7 +795,7 @@ function count_down_close() {
                                         <div class="formfonttitle">
                                             EasyTier 
                                             <span id="easytier_plugin_ver" style="font-size:13px; color:#00ffe4; font-weight:normal; margin-left:8px;">v1.3.1</span>
-                                            <span id="easytier_core_ver" style="font-size:12px; color:#a0aeb5; font-weight:normal; margin-left:6px;">(Core v2.7.1)</span>
+                                            <span id="easytier_core_ver" style="font-size:12px; color:#a0aeb5; font-weight:normal; margin-left:6px;">(Core v2.7.2)</span>
                                             <span style="font-size:12px; color:#62727b; font-weight:normal; margin-left:10px;">去中心化 Mesh VPN 异地组网工具</span>
                                         </div>
                                         <div style="float: right; width: 15px; height: 25px; margin-top: -24px">
